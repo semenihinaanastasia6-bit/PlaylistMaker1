@@ -42,6 +42,10 @@ android {
 }
 
 dependencies {
+    implementation(libs.glide) {
+        exclude(group = "com.android.support")
+    }
+    implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.cardview)
     implementation(libs.androidx.appcompat)
     implementation(libs.material.v190)
