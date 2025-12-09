@@ -7,7 +7,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-
+import com.bumptech.glide.request.RequestOptions
 class TrackAdapter(private val tracks: List<Track>) : RecyclerView.Adapter<TrackAdapter.TrackViewHolder>() {
 
     inner class TrackViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -29,11 +29,11 @@ class TrackAdapter(private val tracks: List<Track>) : RecyclerView.Adapter<Track
         holder.artistName.text = track.artistName
         holder.trackTime.text = track.trackTime
 
-        // Загрузка изображения обложки
+
         Glide.with(holder.albumArt.context)
             .load(track.artworkUrl100)
-            .placeholder(R.drawable.ic_arrow_right) // добавляем плейсхолдер
-            .error(R.drawable.ic_clear) // добавляем изображение ошибки
+            .placeholder(R.drawable.ic_arrow_right)
+            .error(R.drawable.ic_clear)
             .into(holder.albumArt)
     }
 

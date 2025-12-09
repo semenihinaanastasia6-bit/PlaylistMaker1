@@ -1,13 +1,10 @@
 package com.example.playlistmaker
 
+
 import android.os.Bundle
-import android.graphics.Color
-import android.graphics.PorterDuff
 import android.widget.SearchView
-import android.widget.ImageView
 import android.content.Context
 import android.widget.ImageButton
-import android.view.View.OnClickListener
 import android.widget.AutoCompleteTextView
 import androidx.core.content.ContextCompat
 import android.view.View
@@ -17,23 +14,21 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.appcompat.app.AppCompatDelegate
-import android.text.Editable
-import android.text.TextWatcher
-import android.widget.*
-import androidx.activity.enableEdgeToEdge
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.activity.OnBackPressedCallback
 
 class SearchActivity : AppCompatActivity() {
 
     private var currentSearchText = ""
     private lateinit var searchView: SearchView
-    private lateinit var clearSearchIcon: ImageView
+
     private lateinit var backButton: ImageButton
     private lateinit var autoCompleteTextView: AutoCompleteTextView
     private lateinit var recyclerView: RecyclerView
     private val tracksList = ArrayList<Track>()
-
+    private val filteredTracks = ArrayList<Track>()
+    private lateinit var adapter: TrackAdapter
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,11 +42,11 @@ class SearchActivity : AppCompatActivity() {
 
         enableEdgeToEdge()
         setContentView(R.layout.activity_search)
-        // Инициализация RecyclerView
+
         recyclerView = findViewById(R.id.recyclerView)
         recyclerView.layoutManager = LinearLayoutManager(this)
+        recyclerView.visibility = View.GONE
 
-        // Заполняем список треками
         tracksList.add(
             Track(
                 trackName = "Smells Like Teen Spirit",
@@ -93,12 +88,8 @@ class SearchActivity : AppCompatActivity() {
             )
         )
 
-        // Создаем и устанавливаем адаптер
-        val adapter = TrackAdapter(tracksList)
+        adapter = TrackAdapter(filteredTracks)
         recyclerView.adapter = adapter
-
-
-
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -108,7 +99,6 @@ class SearchActivity : AppCompatActivity() {
 
         try {
             searchView = findViewById(R.id.searchView)
-            clearSearchIcon = findViewById(R.id.clearSearchIcon)
             backButton = findViewById(R.id.back_button)
             autoCompleteTextView = searchView.findViewById(androidx.appcompat.R.id.search_src_text)
         } catch (e: Exception) {
@@ -121,21 +111,41 @@ class SearchActivity : AppCompatActivity() {
             searchView.setQuery(currentSearchText, false)
         }
 
-
-
-
-        backButton.setOnClickListener { onBackPressed() }
-        clearSearchIcon.setOnClickListener {
-            searchView.setQuery("", false)
-            clearSearchIcon.visibility = View.GONE
-            searchView.clearFocus()
-            hideKeyboard()
+        val backCallback = object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                finish()
+            }
         }
+        onBackPressedDispatcher.addCallback(this, backCallback)
+
+        fun filterTracks(query: String) {
+            filteredTracks.clear()
+            if (query.isNotEmpty()) {
+                val lowerCaseQuery = query.lowercase()
+                for (track in tracksList) {
+                    if (track.trackName.lowercase().contains(lowerCaseQuery) ||
+                        track.artistName.lowercase().contains(lowerCaseQuery)) {
+                        filteredTracks.add(track)
+                    }
+                }
+            }
+            adapter.notifyDataSetChanged()
+        }
+
         searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-            override fun onQueryTextSubmit(query: String?): Boolean = true
+            override fun onQueryTextSubmit(query: String?): Boolean {
+                return true
+            }
+
             override fun onQueryTextChange(newText: String?): Boolean {
                 currentSearchText = newText ?: ""
-                clearSearchIcon.visibility = if (newText.isNullOrEmpty()) View.GONE else View.VISIBLE
+
+
+                recyclerView.visibility = if (newText.isNullOrEmpty()) View.GONE else View.VISIBLE
+
+
+                filterTracks(newText ?: "")
+
                 return true
             }
         })
@@ -148,11 +158,13 @@ class SearchActivity : AppCompatActivity() {
         } catch (e: Exception) {
             e.printStackTrace()
         }
+
         if (savedInstanceState != null) {
             currentSearchText = savedInstanceState.getString("searchText", "")
             autoCompleteTextView.setText(currentSearchText)
         }
     }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString("searchText", currentSearchText)

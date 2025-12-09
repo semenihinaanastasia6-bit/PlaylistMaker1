@@ -46,10 +46,11 @@ dependencies {
         exclude(group = "com.android.support")
     }
     implementation(libs.androidx.recyclerview)
+    implementation(libs.gson)
     implementation(libs.androidx.cardview)
     implementation(libs.androidx.appcompat)
     implementation(libs.material.v190)
-
+    implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
